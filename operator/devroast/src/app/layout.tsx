@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     "Drop your code and get it roasted by our IA. No mercy, just truth.",
 };
 
+import { TRPCReactProvider } from "@/trpc/client";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,7 +31,9 @@ export default function RootLayout({
       lang="en"
       className={`${jetbrainsMono.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <TRPCReactProvider>{children}</TRPCReactProvider>
+      </body>
     </html>
   );
 }

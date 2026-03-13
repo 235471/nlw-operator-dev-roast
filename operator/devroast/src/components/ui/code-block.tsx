@@ -1,5 +1,6 @@
 import React from "react";
 import { cn, tv } from "tailwind-variants";
+import { CodeBlockLanguageSelector } from "./code-block-language-selector";
 
 const codeBlockVariants = tv({
   slots: {
@@ -18,12 +19,12 @@ const codeBlockVariants = tv({
   },
 });
 
-interface CodeToken {
+export interface CodeToken {
   text: string;
   color?: string;
 }
 
-interface CodeLine {
+export interface CodeLine {
   tokens: CodeToken[];
 }
 
@@ -128,4 +129,5 @@ export const CodeBlock = {
   FileName: CodeBlockFileName,
   Body: CodeBlockBody,
   Content: CodeBlockContent,
+  LanguageSelector: CodeBlockLanguageSelector,
 };

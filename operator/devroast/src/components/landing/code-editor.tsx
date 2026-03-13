@@ -1,21 +1,87 @@
 "use client";
 
-import { useId } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { getHighlightedCode } from "@/app/actions/highlight";
+import { SUPPORTED_LANGUAGES } from "@/lib/languages";
+import type { CodeLine } from "@/components/ui/code-block";
 
 interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
+  language: string;
+  onLanguageChange: (lang: string) => void;
   placeholder?: string;
   className?: string;
+}
+
+/** Convert raw text into unhighlighted CodeLine[] (fallback). */
+function plainTextLines(code: string): CodeLine[] {
+  return code.split("\n").map((line) => ({
+    tokens: [{ text: line || " " }],
+  }));
 }
 
 export function CodeEditor({
   value,
   onChange,
+  language,
+  onLanguageChange,
   placeholder = "// paste your code here...",
   className,
 }: CodeEditorProps) {
   const textareaId = useId();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const preRef = useRef<HTMLDivElement>(null);
+
+  const [highlightedLines, setHighlightedLines] = useState<CodeLine[]>([]);
+
+  // ——————————————————————————————————————————————————
+  // Debounced highlighting via server action
+  // ——————————————————————————————————————————————————
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const requestHighlight = useCallback(
+    (code: string, lang: string) => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(async () => {
+        if (!code) {
+          setHighlightedLines([]);
+          return;
+        }
+        try {
+          const { lines, error } = await getHighlightedCode(code, lang);
+          if (error || lines.length === 0) {
+            setHighlightedLines(plainTextLines(code));
+          } else {
+            setHighlightedLines(lines);
+          }
+        } catch {
+          setHighlightedLines(plainTextLines(code));
+        }
+      }, 300);
+    },
+    [],
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: we intentionally trigger on value+language
+  useEffect(() => {
+    requestHighlight(value, language);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [value, language, requestHighlight]);
+
+  // ——————————————————————————————————————————————————
+  // Keep scroll positions in sync between textarea and highlight layer
+  // ——————————————————————————————————————————————————
+  const syncScroll = () => {
+    if (textareaRef.current && preRef.current) {
+      preRef.current.scrollTop = textareaRef.current.scrollTop;
+      preRef.current.scrollLeft = textareaRef.current.scrollLeft;
+    }
+  };
+
+  // Line numbers
   const lines = value ? value.split("\n") : [];
   const lineCount = Math.max(lines.length, 1);
 
@@ -30,14 +96,33 @@ export function CodeEditor({
           <span className="block h-3 w-3 rounded-full bg-[#F59E0B]" />
           <span className="block h-3 w-3 rounded-full bg-[#10B981]" />
         </div>
+
+        <div className="flex-1" />
+
+        {/* Language selector */}
+        <select
+          value={language}
+          onChange={(e) => onLanguageChange(e.target.value)}
+          className="bg-transparent text-text-tertiary text-xs font-mono outline-none cursor-pointer hover:text-text-secondary transition-colors"
+        >
+          {SUPPORTED_LANGUAGES.map((lang) => (
+            <option
+              key={lang.value}
+              value={lang.value}
+              className="bg-bg-input"
+            >
+              {lang.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Editor body */}
-      <div className="flex flex-1 min-h-[320px] overflow-auto">
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Line numbers */}
         <div
           aria-hidden="true"
-          className="flex flex-col items-end bg-bg-surface border-r border-border-primary px-3 py-4 select-none flex-shrink-0 w-12"
+          className="flex flex-col items-end bg-bg-surface border-r border-border-primary px-3 py-4 select-none flex-shrink-0 w-12 overflow-hidden"
         >
           {Array.from({ length: lineCount }, (_, i) => (
             <span
@@ -49,21 +134,69 @@ export function CodeEditor({
           ))}
         </div>
 
-        {/* Textarea */}
-        <label htmlFor={textareaId} className="sr-only">
-          Code input
-        </label>
-        <textarea
-          id={textareaId}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          spellCheck={false}
-          autoCapitalize="none"
-          autoComplete="off"
-          autoCorrect="off"
-          className="flex-1 resize-none bg-transparent font-mono text-xs text-text-primary leading-5 p-4 outline-none placeholder:text-text-tertiary"
-        />
+        {/* Code area: highlighted layer + transparent textarea stacked */}
+        <div className="relative flex-1 overflow-hidden">
+          {/* Highlighted pre layer (read-only, behind the textarea) */}
+          <div
+            ref={preRef}
+            aria-hidden="true"
+            className="absolute inset-0 overflow-auto p-4 pointer-events-none"
+          >
+            {highlightedLines.length > 0 ? (
+              highlightedLines.map((line, i) => (
+                <div
+                  key={`hl-${i}`}
+                  className="whitespace-pre font-mono text-xs leading-5"
+                >
+                  {line.tokens.map((token, j) => (
+                    <span key={`t-${i}-${j}`} style={{ color: token.color }}>
+                      {token.text}
+                    </span>
+                  ))}
+                </div>
+              ))
+            ) : value ? (
+              // Fallback: plain text while waiting for the first highlight
+              value.split("\n").map((line, i) => (
+                <div
+                  key={`pt-${i}`}
+                  className="whitespace-pre font-mono text-xs leading-5 text-text-primary"
+                >
+                  {line || " "}
+                </div>
+              ))
+            ) : null}
+          </div>
+
+          {/* Transparent textarea (editable, on top) – the caret is visible */}
+          <label htmlFor={textareaId} className="sr-only">
+            Code input
+          </label>
+          <textarea
+            ref={textareaRef}
+            id={textareaId}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onScroll={syncScroll}
+            placeholder={placeholder}
+            spellCheck={false}
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            className="absolute inset-0 w-full h-full resize-none bg-transparent font-mono text-xs text-transparent caret-text-primary leading-5 p-4 outline-none placeholder:text-text-tertiary z-10"
+          />
+        </div>
+      </div>
+
+      {/* Editor footer: Character counter */}
+      <div className="flex items-center justify-end h-8 px-4 border-t border-border-primary bg-bg-surface flex-shrink-0">
+        <span
+          className={`font-mono text-xs ${
+            value.length > 3000 ? "text-accent-red" : "text-text-tertiary"
+          }`}
+        >
+          {value.length} / 3000
+        </span>
       </div>
     </div>
   );

@@ -92,9 +92,13 @@ export default function ComponentsGallery() {
             <AnalysisCard.Header>
               <Badge severity="critical">critical</Badge>
             </AnalysisCard.Header>
-            <AnalysisCard.Title>using var instead of const/let</AnalysisCard.Title>
+            <AnalysisCard.Title>
+              using var instead of const/let
+            </AnalysisCard.Title>
             <AnalysisCard.Description>
-              the var keyword is function-scoped rather than block-scoped, which can lead to unexpected behavior and bugs. modern javascript uses const for immutable bindings and let for mutable ones.
+              the var keyword is function-scoped rather than block-scoped, which
+              can lead to unexpected behavior and bugs. modern javascript uses
+              const for immutable bindings and let for mutable ones.
             </AnalysisCard.Description>
           </AnalysisCard.Root>
         </section>

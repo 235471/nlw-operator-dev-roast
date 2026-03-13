@@ -17,7 +17,9 @@ export function Casualties() {
           </AnalysisCard.Header>
           <AnalysisCard.Title>Memory Leak Extravaganza</AnalysisCard.Title>
           <AnalysisCard.Description>
-            This useEffect has more dependencies than a toxic relationship. You&apos;re basically mining bitcoin in the user&apos;s browser at this point.
+            This useEffect has more dependencies than a toxic relationship.
+            You&apos;re basically mining bitcoin in the user&apos;s browser at
+            this point.
           </AnalysisCard.Description>
         </AnalysisCard.Root>
 
@@ -25,9 +27,12 @@ export function Casualties() {
           <AnalysisCard.Header>
             <Badge severity="warning">WARNING</Badge>
           </AnalysisCard.Header>
-          <AnalysisCard.Title>The &apos;Any&apos; Enthusiast</AnalysisCard.Title>
+          <AnalysisCard.Title>
+            The &apos;Any&apos; Enthusiast
+          </AnalysisCard.Title>
           <AnalysisCard.Description>
-            Using &apos;any&apos; everywhere defeats the purpose of TypeScript. Might as well write it in COBOL if you hate type safety this much.
+            Using &apos;any&apos; everywhere defeats the purpose of TypeScript.
+            Might as well write it in COBOL if you hate type safety this much.
           </AnalysisCard.Description>
         </AnalysisCard.Root>
       </div>

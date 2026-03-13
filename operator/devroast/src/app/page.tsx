@@ -1,15 +1,13 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { CodeEditor } from "@/components/landing/code-editor";
+import { Suspense } from "react";
 import { LeaderboardPreview } from "@/components/landing/leaderboard-preview";
-import { Toggle } from "@/components/ui/toggle";
+import {
+  FooterStats,
+  FooterStatsSkeleton,
+} from "@/components/landing/footer-stats";
+import { RoastForm } from "@/components/landing/roast-form";
 
 export default function Home() {
-  const [code, setCode] = useState("");
-  const [roastMode, setRoastMode] = useState(true);
-
   return (
     <div className="min-h-screen flex flex-col bg-bg-page text-text-primary">
       {/* Navbar */}
@@ -51,38 +49,14 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Code editor */}
-        <CodeEditor
-          value={code}
-          onChange={setCode}
-          className="max-w-[780px] h-[360px]"
-        />
-
-        {/* Actions bar */}
-        <div className="flex items-center justify-between w-full max-w-[780px]">
-          <div className="flex items-center gap-4">
-            <Toggle
-              checked={roastMode}
-              onCheckedChange={setRoastMode}
-              label="roast mode"
-            />
-            <span className="font-body text-xs text-text-tertiary">
-              {"// maximum sarcasm enabled"}
-            </span>
-          </div>
-          <Link
-            href="/results"
-            className="inline-flex items-center font-mono text-sm font-medium bg-accent-green text-[#0A0A0A] px-6 py-2.5 hover:opacity-90 transition-opacity"
-          >
-            $ roast_my_code
-          </Link>
-        </div>
+        {/* Interactive Editor Form */}
+        <RoastForm />
 
         {/* Footer hint */}
-        <div className="flex items-center gap-6 font-body text-xs text-text-tertiary">
-          <span>2,847 codes roasted</span>
-          <span>·</span>
-          <span>avg score: 4.2/10</span>
+        <div className="flex items-center gap-6 font-body text-xs text-text-tertiary h-4">
+          <Suspense fallback={<FooterStatsSkeleton />}>
+            <FooterStats />
+          </Suspense>
         </div>
 
         {/* Spacer */}
