@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Background Colors ─────────────────────── */
+  --color-bg-page: #0a0a0a;
+  --color-bg-surface: #0f0f0f;
+  --color-bg-elevated: #1a1a1a;
+  --color-bg-input: #111111;
+
+  /* ── Text Colors ───────────────────────────── */
+  --color-text-primary: #fafafa;
+  --color-text-secondary: #6b7280;
+  --color-text-tertiary: #4b5563;
+  --color-text-muted: #525252;
+
+  /* ── Accent Colors ─────────────────────────── */
+  --color-accent-green: #10b981;
+  --color-accent-red: #ef4444;
+  --color-accent-amber: #f59e0b;
+  --color-accent-cyan: #06b6d4;
+
+  /* ── Border Colors ─────────────────────────── */
+  --color-border-primary: #2a2a2a;
+  --color-border-focus: #10b981;
+
+  /* ── Semantic Colors ───────────────────────── */
+  --color-primary: #10b981;
+  --color-primary-foreground: #0a0a0a;
+
+  /* ── Fonts ─────────────────────────────────── */
+  --font-mono: "JetBrains Mono", "Courier New", Courier, monospace;
+  --font-body: "IBM Plex Mono", "Courier New", Courier, monospace;
+
+  /* ── Spacing ───────────────────────────────── */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 40px;
+
+  /* ── Syntax Highlight Tokens ───────────────── */
+  --color-syn-keyword: #c678dd;
+  --color-syn-function: #61afef;
+  --color-syn-variable: #e5c07b;
+  --color-syn-string: #98c379;
+  --color-syn-number: #d19a66;
+  --color-syn-operator: #abb2bf;
+  --color-syn-property: #56b6c2;
+  --color-syn-comment: #5c6370;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+  }
+
+  button {
+    cursor: pointer;
+    font-family: var(--font-mono);
+  }
+}
