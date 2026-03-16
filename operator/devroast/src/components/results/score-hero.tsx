@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { ScoreRing } from "@/components/ui/score-ring";
-import type { RoastResult } from "@/lib/mock-data";
+import type { RoastResult } from "@/lib/analysis";
 
 interface ScoreHeroProps {
   result: RoastResult;

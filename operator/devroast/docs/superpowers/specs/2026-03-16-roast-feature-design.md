@@ -19,13 +19,15 @@
     *   Wraps the core analysis content in a `Suspense` boundary.
     *   Provides a `RoastSkeleton` component (already existing/operational) as fallback.
 *   **Processing**:
-    *   The `AnalysisContent` component calls a Server Action `performAnalysis(submissionId)`.
+    *   The page renders a Client Component `AnalysisContent` within the `Suspense` boundary.
+    *   `AnalysisContent` uses `trpc.analysis.performAnalysis.useQuery(submissionId)` (following the established tRPC pattern for client components) to fetch the analysis data.
     *   **Logic**:
-        *   Check for existing record in `analyses` table.
-        *   If not present, use Vercel AI SDK + `@ai-sdk/google` to call Gemini.
-        *   LLM generates `verdict`, `roastQuote`, `issues` (list), and `diff`.
-        *   Save analysis to `analyses` table.
-        *   Return data to client.
+        *   `performAnalysis` (server-side router procedure) checks for existing record in `analyses` table.
+        *   If not present, call Gemini API (`gemini-3.1-flash-lite-preview`) using Vercel AI SDK (`generateText` with `output: 'object'`).
+        *   **Prompt Strategy**: Detailed prompt forcing analysis of code based on **DRY**, **SOLID**, and **Clean Code** principles.
+        *   **Structured Output**: Force output via JSON schema to exactly match: `score` (0-100), `verdict`, `roastQuote`, `issues` (`AnalysisIssue[]`), and `diff` (`AnalysisDiff`).
+        *   Save analysis (including `score`) to `analyses` table.
+        *   Return data to the client-side `useQuery` hook.
 
 ### 3. Data Schema (Existing)
 *   **Submissions**: `submissions` table (code, language).

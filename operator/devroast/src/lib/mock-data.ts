@@ -1,20 +1,14 @@
+import type { CodeLine } from "@/components/ui/code-block";
+import type {
+  AnalysisIssue,
+  DiffEntry,
+  RoastResult,
+  Severity,
+} from "@/lib/analysis";
+
 // ── Shared types ────────────────────────────────────────────────────────────
 
-export type Severity = "critical" | "warning" | "good";
-
-import type { CodeLine, CodeToken } from "@/components/ui/code-block";
-export type { CodeToken, CodeLine };
-
-export type AnalysisIssue = {
-  severity: Severity;
-  title: string;
-  description: string;
-};
-
-export type DiffEntry = {
-  type: "context" | "removed" | "added";
-  code: string;
-};
+export type { AnalysisIssue, DiffEntry, RoastResult, Severity };
 
 export type LeaderboardEntry = {
   rank: number;
@@ -22,20 +16,6 @@ export type LeaderboardEntry = {
   language: string;
   lines: number;
   codeLines: CodeLine[];
-};
-
-export type RoastResult = {
-  score: number;
-  verdict: string;
-  roastQuote: string;
-  language: string;
-  lines: number;
-  submittedCode: CodeLine[];
-  issues: AnalysisIssue[];
-  diff: {
-    filename: string;
-    entries: DiffEntry[];
-  };
 };
 
 // ── Mock roast result ────────────────────────────────────────────────────────

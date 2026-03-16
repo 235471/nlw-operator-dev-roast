@@ -5,7 +5,7 @@ import { cn } from "tailwind-variants";
 interface LanguageSelectorProps {
   value: string;
   onChange: (value: string) => void;
-  languages: { label: string; value: string }[];
+  languages: ReadonlyArray<{ readonly label: string; readonly value: string }>;
   className?: string;
 }
 

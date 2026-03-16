@@ -1,6 +1,6 @@
 import { DiffLine } from "@/components/ui/diff-line";
 import { SectionTitle } from "@/components/ui/section-title";
-import type { RoastResult } from "@/lib/mock-data";
+import type { RoastResult } from "@/lib/analysis";
 
 interface DiffSectionProps {
   diff: RoastResult["diff"];

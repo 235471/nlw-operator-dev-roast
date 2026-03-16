@@ -1,6 +1,6 @@
 import { CodeBlock } from "@/components/ui/code-block";
 import { SectionTitle } from "@/components/ui/section-title";
-import type { RoastResult } from "@/lib/mock-data";
+import type { RoastResult } from "@/lib/analysis";
 
 interface CodePreviewProps {
   code: RoastResult["submittedCode"];

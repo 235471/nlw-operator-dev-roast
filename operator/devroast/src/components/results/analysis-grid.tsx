@@ -1,7 +1,7 @@
 import { AnalysisCard } from "@/components/ui/analysis-card";
 import { Badge } from "@/components/ui/badge";
 import { SectionTitle } from "@/components/ui/section-title";
-import type { RoastResult } from "@/lib/mock-data";
+import type { RoastResult } from "@/lib/analysis";
 
 interface AnalysisGridProps {
   issues: RoastResult["issues"];
