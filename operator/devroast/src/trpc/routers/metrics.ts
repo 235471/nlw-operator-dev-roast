@@ -1,4 +1,10 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
+import { z } from "zod";
+import {
+  getLeaderboardBaseQuery,
+  getLeaderboardCount,
+  mapLeaderboardRows,
+} from "@/lib/db/queries";
 import { analyses, submissions } from "@/lib/db/schema";
 import { createTRPCRouter, publicProcedure } from "../init";
 
@@ -19,22 +25,43 @@ export const metricsRouter = createTRPCRouter({
   }),
 
   getShameLeaderboard: publicProcedure.query(async ({ ctx }) => {
-    const results = await ctx.db
-      .select({
-        score: analyses.score,
-        code: submissions.code,
-        language: submissions.language,
-      })
-      .from(analyses)
-      .innerJoin(submissions, eq(analyses.submissionId, submissions.id))
+    const results = await getLeaderboardBaseQuery(ctx.db)
       .orderBy(asc(analyses.score))
       .limit(3);
 
-    return results.map((result, index) => ({
-      rank: index + 1,
-      score: result.score,
-      code: result.code,
-      language: result.language,
-    }));
+    return mapLeaderboardRows(results);
   }),
+
+  getLeaderboardPage: publicProcedure
+    .input(
+      z
+        .object({
+          page: z.number().int().min(1).optional(),
+          pageSize: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const page = input?.page ?? 1;
+      const pageSize = input?.pageSize ?? 20;
+
+      const offset = (page - 1) * pageSize;
+      const [{ totalCount }] = await getLeaderboardCount(ctx.db);
+
+      const results = await getLeaderboardBaseQuery(ctx.db)
+        .orderBy(
+          desc(submissions.createdAt),
+          desc(analyses.createdAt),
+          desc(analyses.id),
+        )
+        .limit(pageSize)
+        .offset(offset);
+
+      return {
+        items: mapLeaderboardRows(results, offset),
+        totalCount,
+        page,
+        pageSize,
+      };
+    }),
 });

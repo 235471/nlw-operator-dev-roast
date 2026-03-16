@@ -2,7 +2,7 @@
 
 export type Severity = "critical" | "warning" | "good";
 
-import type { CodeToken, CodeLine } from "@/components/ui/code-block";
+import type { CodeLine, CodeToken } from "@/components/ui/code-block";
 export type { CodeToken, CodeLine };
 
 export type AnalysisIssue = {

@@ -1,8 +1,14 @@
-import type { LeaderboardEntry } from "@/lib/mock-data";
+import type { CodeLine } from "@/lib/highlight";
 import { LeaderboardEntryCard } from "./leaderboard-entry";
 
 interface LeaderboardTableProps {
-  entries: LeaderboardEntry[];
+  entries: {
+    rank: number;
+    score: number;
+    language: string;
+    lines: number;
+    codeLines: CodeLine[];
+  }[];
 }
 
 export function LeaderboardTable({ entries }: LeaderboardTableProps) {

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { LeaderboardEntryCard } from "@/components/leaderboard/leaderboard-entry";
 import { SectionTitle } from "@/components/ui/section-title";
 import { ThCell } from "@/components/ui/th-cell";
-import { serverApi } from "@/trpc/server";
 import { highlight } from "@/lib/highlight";
+import { serverApi } from "@/trpc/server";
 
 export async function LeaderboardPreview() {
   const [topThree, stats] = await Promise.all([

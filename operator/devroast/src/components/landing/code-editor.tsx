@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getHighlightedCode } from "@/app/actions/highlight";
 import type { CodeLine } from "@/components/ui/code-block";
+import { buildCodeLineKeys, plainTextLines } from "@/lib/code-utils";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
-import { plainTextLines, buildCodeLineKeys } from "@/lib/code-utils";
 
 interface CodeEditorProps {
   value: string;

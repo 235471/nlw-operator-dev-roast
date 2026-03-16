@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Navbar, NavLink } from "@/components/ui/navbar";
 import { Suspense } from "react";
 import {
   FooterStats,
@@ -10,6 +8,7 @@ import {
   LeaderboardPreviewSkeleton,
 } from "@/components/landing/leaderboard-preview";
 import { RoastForm } from "@/components/landing/roast-form";
+import { Navbar, NavLink } from "@/components/ui/navbar";
 
 export default function Home() {
   return (

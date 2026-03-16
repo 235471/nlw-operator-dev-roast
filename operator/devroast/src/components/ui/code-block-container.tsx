@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getHighlightedCode } from "@/app/actions/highlight";
+import { plainTextLines } from "@/lib/code-utils";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 import type { CodeLine } from "./code-block";
 import { CodeBlock } from "./code-block";
-import { plainTextLines } from "@/lib/code-utils";
 
 interface CodeBlockContainerProps {
   code: string;

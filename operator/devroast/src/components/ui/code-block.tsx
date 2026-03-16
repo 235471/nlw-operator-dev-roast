@@ -1,7 +1,7 @@
 import React from "react";
 import { cn, tv } from "tailwind-variants";
-import { CodeBlockLanguageSelector } from "./code-block-language-selector";
 import { buildCodeLineKeys } from "@/lib/code-utils";
+import { CodeBlockLanguageSelector } from "./code-block-language-selector";
 
 const codeBlockVariants = tv({
   slots: {

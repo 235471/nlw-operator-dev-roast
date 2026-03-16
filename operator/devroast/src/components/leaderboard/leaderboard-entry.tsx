@@ -1,7 +1,6 @@
 import React from "react";
 import { cn } from "tailwind-variants";
 import { CollapsibleCodeBlock } from "@/components/ui/collapsible-code-block";
-import type { LeaderboardEntry } from "@/lib/mock-data";
 
 // 1. Root Container
 export const LeaderboardEntryRoot = React.forwardRef<

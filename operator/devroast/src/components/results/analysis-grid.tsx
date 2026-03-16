@@ -14,17 +14,33 @@ export function AnalysisGrid({ issues }: AnalysisGridProps) {
     rows.push(issues.slice(i, i + 2));
   }
 
+  const rowKeyCounts = new Map<string, number>();
+  const getIssueKeyBase = (issue: RoastResult["issues"][number]) =>
+    `${issue.severity}:${issue.title}:${issue.description}`;
+  const getRowKey = (row: RoastResult["issues"]) => {
+    const signature = row.map(getIssueKeyBase).join("|") || "empty";
+    const count = (rowKeyCounts.get(signature) ?? 0) + 1;
+    rowKeyCounts.set(signature, count);
+    return `${signature}-${count}`;
+  };
+
   return (
     <section className="flex flex-col gap-6 w-full">
       <SectionTitle label="detailed_analysis" />
       <div className="flex flex-col gap-5 w-full">
-        {rows.map((row, rowIndex) => {
+        {rows.map((row) => {
+          const rowKey = getRowKey(row);
+          const issueKeyCounts = new Map<string, number>();
           return (
-            <div key={rowIndex} className="flex gap-5 w-full">
-              {row.map((issue, issueIndex) => {
+            <div key={rowKey} className="flex gap-5 w-full">
+              {row.map((issue) => {
+                const baseKey = getIssueKeyBase(issue);
+                const count = (issueKeyCounts.get(baseKey) ?? 0) + 1;
+                issueKeyCounts.set(baseKey, count);
+                const issueKey = `${baseKey}-${count}`;
                 return (
                   <AnalysisCard.Root
-                    key={issueIndex}
+                    key={issueKey}
                     className="flex-1 max-w-none"
                   >
                     <AnalysisCard.Header>

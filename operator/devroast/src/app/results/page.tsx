@@ -1,9 +1,8 @@
-import Link from "next/link";
-import { Navbar, NavLink } from "@/components/ui/navbar";
 import { AnalysisGrid } from "@/components/results/analysis-grid";
 import { CodePreview } from "@/components/results/code-preview";
 import { DiffSection } from "@/components/results/diff-section";
 import { ScoreHero } from "@/components/results/score-hero";
+import { Navbar, NavLink } from "@/components/ui/navbar";
 import { MOCK_RESULT } from "@/lib/mock-data";
 
 export default function ResultsPage() {

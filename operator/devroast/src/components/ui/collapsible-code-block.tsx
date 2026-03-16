@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useRef, useLayoutEffect } from "react";
 import * as Collapsible from "@radix-ui/react-collapsible";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { CodeBlock, type CodeLine } from "@/components/ui/code-block";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "tailwind-variants";
+import { CodeBlock, type CodeLine } from "@/components/ui/code-block";
 
 interface CollapsibleCodeBlockProps {
   codeLines: CodeLine[];
@@ -20,22 +20,27 @@ export function CollapsibleCodeBlock({
   const [isOpen, setIsOpen] = useState(false);
   const [isCollapsible, setIsCollapsible] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const hasLines = codeLines.length > 0;
 
   // Threshold for collapsing (matching h-[120px])
   const THRESHOLD = 120;
 
-  // Fallback for empty code
-  if (!codeLines || codeLines.length === 0) {
-    return null;
-  }
-
   useLayoutEffect(() => {
+    if (!hasLines) {
+      setIsCollapsible(false);
+      return;
+    }
     if (contentRef.current) {
       // Check if the scroll height exceeds the threshold
       const hasOverflow = contentRef.current.scrollHeight > THRESHOLD;
       setIsCollapsible(hasOverflow);
     }
-  }, [codeLines]);
+  }, [hasLines]);
+
+  // Fallback for empty code
+  if (!hasLines) {
+    return null;
+  }
 
   return (
     <Collapsible.Root
