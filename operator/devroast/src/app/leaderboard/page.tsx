@@ -27,9 +27,10 @@ async function LeaderboardHeroContainer() {
   );
 }
 
-async function LeaderboardContent({ page }: { page: number }) {
+async function LeaderboardContentCached({ page }: { page: number }) {
   "use cache";
   cacheLife("hours");
+
   const { items, totalCount, pageSize } =
     await serverApi.metrics.getLeaderboardPage({ page });
 
@@ -88,13 +89,21 @@ async function LeaderboardContent({ page }: { page: number }) {
   );
 }
 
-export default async function LeaderboardPage({
+async function LeaderboardContent({
   searchParams,
-}: LeaderboardPageProps) {
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { page: pageParamStr } = await searchParams;
   const pageParam = Number.parseInt(pageParamStr ?? "1", 10);
   const page = Number.isFinite(pageParam) && pageParam > 0 ? pageParam : 1;
 
+  return <LeaderboardContentCached page={page} />;
+}
+
+export default async function LeaderboardPage({
+  searchParams,
+}: LeaderboardPageProps) {
   return (
     <div className="min-h-screen flex flex-col bg-bg-page text-text-primary">
       {/* Navbar */}
@@ -118,7 +127,7 @@ export default async function LeaderboardPage({
           <LeaderboardHeroContainer />
         </Suspense>
         <Suspense fallback={<LeaderboardTableSkeleton />}>
-          <LeaderboardContent page={page} />
+          <LeaderboardContent searchParams={searchParams} />
         </Suspense>
       </main>
     </div>
