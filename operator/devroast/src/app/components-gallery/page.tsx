@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CodeBlock } from "@/components/ui/code-block";
 import { DiffLine } from "@/components/ui/diff-line";
-import { LeaderboardRow } from "@/components/ui/leaderboard-row";
 import { Navbar, NavLink } from "@/components/ui/navbar";
 import { ScoreRing } from "@/components/ui/score-ring";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -28,7 +27,7 @@ export default function ComponentsGallery() {
     <div className="min-h-screen bg-bg-page">
       {/* Navbar */}
       <Navbar>
-        <NavLink>leaderboard</NavLink>
+        <NavLink href="/leaderboard">leaderboard</NavLink>
       </Navbar>
 
       <div className="p-10 space-y-16 max-w-4xl mx-auto">
@@ -165,34 +164,6 @@ export default function ComponentsGallery() {
             <DiffLine
               type="context"
               code="for (let i = 0; i < items.length; i++) {"
-            />
-          </div>
-        </section>
-
-        {/* ── Leaderboard Row ──────────────── */}
-        <section className="space-y-6">
-          <SectionTitle label="table_row" />
-          <div className="flex flex-col w-full">
-            <LeaderboardRow
-              rank={1}
-              score={2.1}
-              codePreview="function calculateTotal(items) { var total = 0; ..."
-              language="javascript"
-              scoreLevel="low"
-            />
-            <LeaderboardRow
-              rank={2}
-              score={5.4}
-              codePreview="const sum = arr.reduce((a, b) => a + b, 0);"
-              language="typescript"
-              scoreLevel="medium"
-            />
-            <LeaderboardRow
-              rank={3}
-              score={8.7}
-              codePreview="def fibonacci(n): return n if n <= 1 else ..."
-              language="python"
-              scoreLevel="high"
             />
           </div>
         </section>

@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { cn, tv } from "tailwind-variants";
 
 const navbarVariants = tv({
@@ -15,19 +16,23 @@ const navbarVariants = tv({
 
 interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   brandName?: string;
+  brandHref?: string;
   children?: React.ReactNode;
 }
 
 export const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
-  ({ brandName = "devroast", className, children, ...props }, ref) => {
+  (
+    { brandName = "devroast", brandHref = "/", className, children, ...props },
+    ref,
+  ) => {
     const slots = navbarVariants();
 
     return (
       <nav ref={ref} className={cn(slots.root(), className)} {...props}>
-        <div className={slots.logo()}>
+        <Link href={brandHref} className={slots.logo()}>
           <span className={slots.prompt()}>&gt;</span>
           <span className={slots.name()}>{brandName}</span>
-        </div>
+        </Link>
         <span className={slots.spacer()} />
         <div className={slots.links()}>{children}</div>
       </nav>
@@ -39,18 +44,23 @@ Navbar.displayName = "Navbar";
 
 /* ── NavLink sub-component ──────────────────── */
 
-interface NavLinkProps extends React.HTMLAttributes<HTMLSpanElement> {
-  href?: string;
+interface NavLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string;
 }
 
-export const NavLink = React.forwardRef<HTMLSpanElement, NavLinkProps>(
-  ({ className, children, ...props }, ref) => {
+export const NavLink = React.forwardRef<HTMLAnchorElement, NavLinkProps>(
+  ({ className, children, href, ...props }, ref) => {
     const slots = navbarVariants();
 
     return (
-      <span ref={ref} className={cn(slots.link(), className)} {...props}>
+      <Link
+        ref={ref}
+        href={href}
+        className={cn(slots.link(), className)}
+        {...props}
+      >
         {children}
-      </span>
+      </Link>
     );
   },
 );

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getHighlightedCode } from "@/app/actions/highlight";
 import type { CodeLine } from "@/components/ui/code-block";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
+import { plainTextLines, buildCodeLineKeys } from "@/lib/code-utils";
 
 interface CodeEditorProps {
   value: string;
@@ -12,34 +13,6 @@ interface CodeEditorProps {
   onLanguageChange: (lang: string) => void;
   placeholder?: string;
   className?: string;
-}
-
-/** Convert raw text into unhighlighted CodeLine[] (fallback). */
-function plainTextLines(code: string): CodeLine[] {
-  return code.split("\n").map((line) => ({
-    tokens: [{ text: line || " " }],
-  }));
-}
-
-function buildTextLineKeys(lines: string[]): string[] {
-  const counts = new Map<string, number>();
-  return lines.map((line) => {
-    const count = (counts.get(line) ?? 0) + 1;
-    counts.set(line, count);
-    return `${line}-${count}`;
-  });
-}
-
-function buildCodeLineKeys(lines: CodeLine[]): string[] {
-  const counts = new Map<string, number>();
-  return lines.map((line) => {
-    const signature = line.tokens
-      .map((token) => `${token.text}:${token.color ?? ""}`)
-      .join("");
-    const count = (counts.get(signature) ?? 0) + 1;
-    counts.set(signature, count);
-    return `${signature}-${count}`;
-  });
 }
 
 export function CodeEditor({
@@ -100,7 +73,8 @@ export function CodeEditor({
 
   // Line numbers
   const rawLines = value ? value.split("\n") : [""];
-  const lineKeys = buildTextLineKeys(rawLines);
+  // Use index keys for raw lines since text line keys are less robust here and we removed the local builder
+  const lineKeys = rawLines.map((_, i) => String(i));
   const highlightedLineKeys = buildCodeLineKeys(highlightedLines);
 
   return (

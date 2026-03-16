@@ -1,6 +1,7 @@
 import React from "react";
 import { cn, tv } from "tailwind-variants";
 import { CodeBlockLanguageSelector } from "./code-block-language-selector";
+import { buildCodeLineKeys } from "@/lib/code-utils";
 
 const codeBlockVariants = tv({
   slots: {
@@ -26,18 +27,6 @@ export interface CodeToken {
 
 export interface CodeLine {
   tokens: CodeToken[];
-}
-
-function buildCodeLineKeys(lines: CodeLine[]): string[] {
-  const counts = new Map<string, number>();
-  return lines.map((line) => {
-    const signature = line.tokens
-      .map((token) => `${token.text}:${token.color ?? ""}`)
-      .join("");
-    const count = (counts.get(signature) ?? 0) + 1;
-    counts.set(signature, count);
-    return `${signature}-${count}`;
-  });
 }
 
 // 1. Root Container

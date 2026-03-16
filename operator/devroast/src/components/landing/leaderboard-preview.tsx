@@ -1,29 +1,22 @@
 import Link from "next/link";
 import { LeaderboardEntryCard } from "@/components/leaderboard/leaderboard-entry";
 import { SectionTitle } from "@/components/ui/section-title";
+import { ThCell } from "@/components/ui/th-cell";
 import { serverApi } from "@/trpc/server";
-
-function ThCell({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`font-mono text-xs text-text-tertiary uppercase tracking-wider ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+import { highlight } from "@/lib/highlight";
 
 export async function LeaderboardPreview() {
   const [topThree, stats] = await Promise.all([
     serverApi.metrics.getShameLeaderboard(),
     serverApi.metrics.getStats(),
   ]);
+
+  const topThreeWithHighlight = await Promise.all(
+    topThree.map(async (entry) => {
+      const codeLines = await highlight(entry.code, entry.language);
+      return { ...entry, codeLines };
+    }),
+  );
 
   return (
     <section className="flex flex-col gap-6 w-full max-w-[960px]">
@@ -50,45 +43,35 @@ export async function LeaderboardPreview() {
           <ThCell className="w-[100px]">lang</ThCell>
         </div>
 
-        {topThree.map((entry) => {
-          const lines = entry.code
-            .split("\n")
-            .filter((l) => l.trim().length > 0)
-            .slice(0, 3);
-
-          return (
-            <LeaderboardEntryCard.Root
-              key={entry.rank}
-              className="flex-row items-start px-5 py-4 border-b border-border-primary last:border-b-0 gap-4"
-            >
-              <LeaderboardEntryCard.Rank
-                rank={entry.rank}
-                className="w-[50px] pt-0.5"
-              />
-              <LeaderboardEntryCard.Score
-                score={entry.score}
-                className="w-[70px]"
-              />
-
-              <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-                {lines.map((line, i) => (
-                  <span
-                    key={String(i)}
-                    className="font-mono text-xs text-text-secondary truncate"
-                  >
-                    {line}
-                  </span>
-                ))}
+        {topThreeWithHighlight.map((entry) => (
+          <LeaderboardEntryCard.Root
+            key={entry.rank}
+            className="flex-col border-b border-border-primary last:border-b-0"
+          >
+            <LeaderboardEntryCard.Meta>
+              <div className="flex flex-1 items-center gap-4">
+                <LeaderboardEntryCard.Rank
+                  rank={entry.rank}
+                  className="w-[50px]"
+                />
+                <LeaderboardEntryCard.Score
+                  score={entry.score}
+                  className="w-[70px]"
+                />
+                <div className="flex-1" />
+                <LeaderboardEntryCard.Info
+                  language={entry.language}
+                  lines={entry.codeLines.length}
+                  className="w-[100px] justify-end"
+                />
               </div>
+            </LeaderboardEntryCard.Meta>
 
-              <span className="font-mono text-xs text-text-secondary w-[100px] text-right">
-                {entry.language}
-              </span>
-            </LeaderboardEntryCard.Root>
-          );
-        })}
+            <LeaderboardEntryCard.CodeSnippet codeLines={entry.codeLines} />
+          </LeaderboardEntryCard.Root>
+        ))}
 
-        <div className="flex items-center justify-center px-5 py-4">
+        <div className="flex items-center justify-center px-5 py-4 bg-bg-surface">
           <Link
             href="/leaderboard"
             className="font-body text-xs text-text-tertiary hover:text-text-secondary transition-colors"

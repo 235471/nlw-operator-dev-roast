@@ -5,18 +5,12 @@ import { getHighlightedCode } from "@/app/actions/highlight";
 import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 import type { CodeLine } from "./code-block";
 import { CodeBlock } from "./code-block";
+import { plainTextLines } from "@/lib/code-utils";
 
 interface CodeBlockContainerProps {
   code: string;
   initialLanguage?: string;
   fileName?: string;
-}
-
-/** Converts raw text into plain CodeLine[] as a no-highlight fallback. */
-function plainTextLines(code: string): CodeLine[] {
-  return code.split("\n").map((line) => ({
-    tokens: [{ text: line || " " }],
-  }));
 }
 
 export const CodeBlockContainer = ({

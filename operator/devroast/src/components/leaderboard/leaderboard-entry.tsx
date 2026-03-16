@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "tailwind-variants";
+import { CollapsibleCodeBlock } from "@/components/ui/collapsible-code-block";
 import type { LeaderboardEntry } from "@/lib/mock-data";
 
 // 1. Root Container
@@ -105,56 +106,11 @@ export const LeaderboardEntryInfo = React.forwardRef<
 });
 LeaderboardEntryInfo.displayName = "LeaderboardEntryInfo";
 
-// 6. Inline Code Snippet Viewer
-export const LeaderboardEntryCodeSnippet = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & {
-    codeLines: LeaderboardEntry["codeLines"];
-  }
->(({ className, codeLines, ...props }, ref) => {
-  return (
-    <div
-      ref={ref}
-      className={cn("flex overflow-hidden h-[120px] bg-bg-input", className)}
-      {...props}
-    >
-      {/* Line numbers */}
-      <div className="flex flex-col items-end bg-bg-surface border-r border-border-primary px-2.5 py-3.5 select-none flex-shrink-0 w-10">
-        {codeLines.map((_, i) => (
-          <span
-            key={String(i + 1)}
-            className="font-mono text-xs text-text-tertiary leading-[1.4rem]"
-          >
-            {i + 1}
-          </span>
-        ))}
-      </div>
-      {/* Code content */}
-      <div className="flex flex-col gap-1.5 py-3.5 px-4 overflow-hidden">
-        {codeLines.map((line, i) => (
-          <div key={String(i)} className="flex items-center flex-wrap">
-            {line.tokens.map((token, j) => (
-              <span
-                key={String(j)}
-                className="font-mono text-xs leading-none whitespace-pre"
-                style={token.color ? { color: token.color } : undefined}
-              >
-                {token.text}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-});
-LeaderboardEntryCodeSnippet.displayName = "LeaderboardEntryCodeSnippet";
-
 export const LeaderboardEntryCard = {
   Root: LeaderboardEntryRoot,
   Meta: LeaderboardEntryMeta,
   Rank: LeaderboardEntryRank,
   Score: LeaderboardEntryScore,
   Info: LeaderboardEntryInfo,
-  CodeSnippet: LeaderboardEntryCodeSnippet,
+  CodeSnippet: CollapsibleCodeBlock,
 };

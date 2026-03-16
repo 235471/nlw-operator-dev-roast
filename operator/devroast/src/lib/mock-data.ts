@@ -2,14 +2,8 @@
 
 export type Severity = "critical" | "warning" | "good";
 
-export type CodeToken = {
-  text: string;
-  color?: string;
-};
-
-export type CodeLine = {
-  tokens: CodeToken[];
-};
+import type { CodeToken, CodeLine } from "@/components/ui/code-block";
+export type { CodeToken, CodeLine };
 
 export type AnalysisIssue = {
   severity: Severity;
@@ -300,6 +294,105 @@ export const MOCK_LEADERBOARD: LeaderboardEntry[] = [
           },
         ],
       },
+    ],
+  },
+  {
+    rank: 6,
+    score: 3.1,
+    language: "java",
+    lines: 15,
+    codeLines: [
+      {
+        tokens: [
+          {
+            text: "public class EnterpriseFizzBuzzFactory {",
+            color: "var(--color-syn-keyword)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: "    public static void main(String[] args) {",
+            color: "var(--color-syn-keyword)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: "        for (int i = 1; i <= 100; i++) {",
+            color: "var(--color-syn-keyword)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: "            if (i % 15 == 0) {",
+            color: "var(--color-syn-keyword)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: '                System.out.println("FizzBuzz");',
+            color: "var(--color-syn-string)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: "            } else if (i % 3 == 0) {",
+            color: "var(--color-syn-keyword)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: '                System.out.println("Fizz");',
+            color: "var(--color-syn-string)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: "            } else if (i % 5 == 0) {",
+            color: "var(--color-syn-keyword)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: '                System.out.println("Buzz");',
+            color: "var(--color-syn-string)",
+          },
+        ],
+      },
+      {
+        tokens: [
+          { text: "            } else {", color: "var(--color-syn-keyword)" },
+        ],
+      },
+      {
+        tokens: [
+          {
+            text: "                System.out.println(i);",
+            color: "var(--color-syn-string)",
+          },
+        ],
+      },
+      {
+        tokens: [{ text: "            }", color: "var(--color-syn-keyword)" }],
+      },
+      { tokens: [{ text: "        }", color: "var(--color-syn-keyword)" }] },
+      { tokens: [{ text: "    }", color: "var(--color-syn-keyword)" }] },
+      { tokens: [{ text: "}", color: "var(--color-syn-keyword)" }] },
     ],
   },
 ];

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Navbar, NavLink } from "@/components/ui/navbar";
 import { Suspense } from "react";
 import {
   FooterStats,
@@ -14,24 +15,9 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-bg-page text-text-primary">
       {/* Navbar */}
-      <header className="flex items-center justify-between h-14 px-10 border-b border-border-primary bg-bg-page flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="font-mono font-bold text-xl text-accent-green">
-            {">"}
-          </span>
-          <span className="font-mono font-medium text-lg text-text-primary">
-            devroast
-          </span>
-        </div>
-        <nav>
-          <Link
-            href="/leaderboard"
-            className="font-mono text-sm text-text-secondary hover:text-text-primary transition-colors"
-          >
-            leaderboard
-          </Link>
-        </nav>
-      </header>
+      <Navbar className="px-10 flex-shrink-0">
+        <NavLink href="/leaderboard">leaderboard</NavLink>
+      </Navbar>
 
       {/* Main */}
       <main className="flex flex-col items-center gap-8 px-10 pt-20 pb-0 w-full">
