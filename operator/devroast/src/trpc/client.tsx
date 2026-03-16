@@ -1,18 +1,17 @@
 "use client";
 
-import { createTRPCContext } from "@trpc/tanstack-react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCContext } from "@trpc/tanstack-react-query";
 import { useState } from "react";
-import type { AppRouter } from "./routers/_app";
-import { makeQueryClient } from "./query-client";
 import superjson from "superjson";
+import { makeQueryClient } from "./query-client";
+import type { AppRouter } from "./routers/_app";
 
 export const { TRPCProvider, useTRPC, useTRPCClient } =
   createTRPCContext<AppRouter>();
 
-let browserQueryClient: ReturnType<typeof makeQueryClient> | undefined =
-  undefined;
+let browserQueryClient: ReturnType<typeof makeQueryClient> | undefined;
 
 function getQueryClient() {
   if (typeof window === "undefined") {
@@ -26,7 +25,7 @@ function getQueryClient() {
 export function TRPCReactProvider(
   props: Readonly<{
     children: React.ReactNode;
-  }>
+  }>,
 ) {
   const queryClient = getQueryClient();
 
@@ -38,7 +37,7 @@ export function TRPCReactProvider(
           url: "/api/trpc",
         }),
       ],
-    })
+    }),
   );
 
   return (

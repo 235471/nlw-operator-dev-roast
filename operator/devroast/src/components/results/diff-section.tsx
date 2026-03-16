@@ -7,6 +7,8 @@ interface DiffSectionProps {
 }
 
 export function DiffSection({ diff }: DiffSectionProps) {
+  const entryKeyCounts = new Map<string, number>();
+
   return (
     <section className="flex flex-col gap-6 w-full">
       <SectionTitle label="suggested_fix" />
@@ -19,9 +21,15 @@ export function DiffSection({ diff }: DiffSectionProps) {
         </div>
         {/* Diff body */}
         <div className="flex flex-col py-1">
-          {diff.entries.map((entry, i) => (
-            <DiffLine key={i} type={entry.type} code={entry.code} />
-          ))}
+          {diff.entries.map((entry) => {
+            const baseKey = `${entry.type}:${entry.code}`;
+            const count = (entryKeyCounts.get(baseKey) ?? 0) + 1;
+            entryKeyCounts.set(baseKey, count);
+            const entryKey = `${baseKey}-${count}`;
+            return (
+              <DiffLine key={entryKey} type={entry.type} code={entry.code} />
+            );
+          })}
         </div>
       </div>
     </section>

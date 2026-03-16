@@ -1,8 +1,8 @@
 import {
   type BundledLanguage,
   type BundledTheme,
-  type Highlighter,
   createHighlighter,
+  type Highlighter,
 } from "shiki";
 
 export interface CodeToken {

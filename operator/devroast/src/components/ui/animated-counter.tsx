@@ -3,7 +3,13 @@
 import NumberFlow, { type Format } from "@number-flow/react";
 import { useEffect, useState } from "react";
 
-export function AnimatedCounter({ value, format }: { value: number, format?: Format }) {
+export function AnimatedCounter({
+  value,
+  format,
+}: {
+  value: number;
+  format?: Format;
+}) {
   // Start at 0, then animate to the real value on mount
   const [displayedValue, setDisplayedValue] = useState(0);
 

@@ -28,6 +28,18 @@ export interface CodeLine {
   tokens: CodeToken[];
 }
 
+function buildCodeLineKeys(lines: CodeLine[]): string[] {
+  const counts = new Map<string, number>();
+  return lines.map((line) => {
+    const signature = line.tokens
+      .map((token) => `${token.text}:${token.color ?? ""}`)
+      .join("");
+    const count = (counts.get(signature) ?? 0) + 1;
+    counts.set(signature, count);
+    return `${signature}-${count}`;
+  });
+}
+
 // 1. Root Container
 export const CodeBlockRoot = React.forwardRef<
   HTMLDivElement,
@@ -90,13 +102,14 @@ export const CodeBlockContent = React.forwardRef<
   CodeBlockContentProps
 >(({ lines = [], className, ...props }, ref) => {
   const slots = codeBlockVariants();
+  const lineKeys = buildCodeLineKeys(lines);
 
   return (
     <div ref={ref} className={cn("flex w-full", className)} {...props}>
       {/* Line Numbers */}
       <div className={slots.lineNumbers()}>
         {lines.map((_, i) => (
-          <span key={`ln-${i}`} className={slots.lineNumber()}>
+          <span key={`ln-${lineKeys[i]}`} className={slots.lineNumber()}>
             {i + 1}
           </span>
         ))}
@@ -104,19 +117,27 @@ export const CodeBlockContent = React.forwardRef<
 
       {/* Code Lines */}
       <div className={slots.codeLines()}>
-        {lines.map((line, i) => (
-          <div key={`cl-${i}`} className={slots.codeLine()}>
-            {line.tokens.map((token, j) => (
-              <span
-                key={`t-${i}-${j}`}
-                style={{ color: token.color }}
-                className="font-mono text-[13px]"
-              >
-                {token.text}
-              </span>
-            ))}
-          </div>
-        ))}
+        {lines.map((line, i) => {
+          const lineKey = lineKeys[i];
+          let tokenOffset = 0;
+          return (
+            <div key={`cl-${lineKey}`} className={slots.codeLine()}>
+              {line.tokens.map((token) => {
+                const tokenKey = `t-${lineKey}-${tokenOffset}`;
+                tokenOffset += token.text.length;
+                return (
+                  <span
+                    key={tokenKey}
+                    style={{ color: token.color }}
+                    className="font-mono text-[13px]"
+                  >
+                    {token.text}
+                  </span>
+                );
+              })}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

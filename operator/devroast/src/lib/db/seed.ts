@@ -2,10 +2,12 @@ import { faker } from "@faker-js/faker";
 import { count } from "drizzle-orm";
 import { db } from "./index";
 import { analyses, programmingLanguageEnum, submissions } from "./schema";
-import type { CodeLine, CodeToken } from "@/lib/highlight";
 
 /** Helper to generate code chunks imitating realistic structures */
-function generateMockCode(lang: string, quality: "good" | "mid" | "bad"): string {
+function generateMockCode(
+  lang: string,
+  quality: "good" | "mid" | "bad",
+): string {
   if (lang === "typescript" || lang === "javascript") {
     if (quality === "bad") {
       return `var _this = this;\nfunction doSomething(x) {\n  if(x == true) {\n    return true;\n  }\n  else {\n    return false;\n  }\n}\ndoSomething(1);`;
@@ -15,7 +17,7 @@ function generateMockCode(lang: string, quality: "good" | "mid" | "bad"): string
     }
     return `export const calculateTotal = (items: { price: number }[]) => {\n  return items.reduce((sum, item) => sum + item.price, 0);\n};`;
   }
-  
+
   if (lang === "python") {
     if (quality === "bad") {
       return `def do_something(x):\n  if x == True:\n    return True\n  else:\n    return False\nprint do_something(1)`;
@@ -53,18 +55,40 @@ const GOOD_ROASTS = [
 ];
 
 const ISSUES = [
-  { severity: "critical" as const, title: "Memory Leak Potential", description: "You are not cleaning up event listeners." },
-  { severity: "warning" as const, title: "Magic Numbers", description: "Extract this raw integer into a named constant." },
-  { severity: "critical" as const, title: "O(n^3) Complexity", description: "Three nested loops? Have mercy on the CPU." },
-  { severity: "warning" as const, title: "Poor Naming", description: "Variable 'x' tells me nothing about its purpose." },
-  { severity: "good" as const, title: "Clean Abstraction", description: "Nice job extracting this logic into a reusable function." },
+  {
+    severity: "critical" as const,
+    title: "Memory Leak Potential",
+    description: "You are not cleaning up event listeners.",
+  },
+  {
+    severity: "warning" as const,
+    title: "Magic Numbers",
+    description: "Extract this raw integer into a named constant.",
+  },
+  {
+    severity: "critical" as const,
+    title: "O(n^3) Complexity",
+    description: "Three nested loops? Have mercy on the CPU.",
+  },
+  {
+    severity: "warning" as const,
+    title: "Poor Naming",
+    description: "Variable 'x' tells me nothing about its purpose.",
+  },
+  {
+    severity: "good" as const,
+    title: "Clean Abstraction",
+    description: "Nice job extracting this logic into a reusable function.",
+  },
 ];
 
 async function seed() {
   console.log("🌱 Starting database seed...");
 
   // Check if we already have data
-  const existingSubmissions = await db.select({ count: count() }).from(submissions);
+  const existingSubmissions = await db
+    .select({ count: count() })
+    .from(submissions);
   if (existingSubmissions[0].count > 0) {
     console.log("⚠️ Database already has data. Clearing first...");
     await db.delete(submissions);
@@ -75,7 +99,9 @@ async function seed() {
 
   for (let i = 0; i < 100; i++) {
     const quality = faker.helpers.arrayElement(["bad", "mid", "good"] as const);
-    const language = faker.helpers.arrayElement(programmingLanguageEnum.enumValues);
+    const language = faker.helpers.arrayElement(
+      programmingLanguageEnum.enumValues,
+    );
     const code = generateMockCode(language, quality);
 
     // 1. Create submission
@@ -114,11 +140,11 @@ async function seed() {
     const diff = {
       filename: "submission -> improved",
       entries: [
-        { type: "context", code: "// Context line before" },
-        { type: "removed", code: "- Removed bad code" },
-        { type: "added", code: "+ Added good code" },
-        { type: "context", code: "// Context line after" }
-      ]
+        { type: "context" as const, code: "// Context line before" },
+        { type: "removed" as const, code: "- Removed bad code" },
+        { type: "added" as const, code: "+ Added good code" },
+        { type: "context" as const, code: "// Context line after" },
+      ],
     };
 
     generatedAnalyses.push({

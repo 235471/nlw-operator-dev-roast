@@ -1,5 +1,5 @@
-import { serverApi } from "@/trpc/server";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { serverApi } from "@/trpc/server";
 
 export async function FooterStats() {
   const stats = await serverApi.metrics.getStats();

@@ -1,0 +1,1 @@
+ALTER TABLE "analyses" ALTER COLUMN "score" SET DATA TYPE real;

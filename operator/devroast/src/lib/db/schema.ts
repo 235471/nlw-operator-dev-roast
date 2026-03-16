@@ -1,5 +1,4 @@
 import {
-  integer,
   jsonb,
   pgEnum,
   pgTable,
@@ -7,8 +6,23 @@ import {
   text,
   timestamp,
   uuid,
-  varchar,
 } from "drizzle-orm/pg-core";
+
+type AnalysisIssue = {
+  severity: "critical" | "warning" | "good";
+  title: string;
+  description: string;
+};
+
+type DiffEntry = {
+  type: "context" | "removed" | "added";
+  code: string;
+};
+
+type AnalysisDiff = {
+  filename: string;
+  entries: DiffEntry[];
+};
 
 export const programmingLanguageEnum = pgEnum("programming_language", [
   "typescript",
@@ -36,7 +50,7 @@ export const analyses = pgTable("analyses", {
   score: real("score").notNull(),
   verdict: text("verdict").notNull(),
   roastQuote: text("roast_quote").notNull(),
-  issues: jsonb("issues").$type<any[]>().notNull(),
-  diff: jsonb("diff").$type<any>().notNull(),
+  issues: jsonb("issues").$type<AnalysisIssue[]>().notNull(),
+  diff: jsonb("diff").$type<AnalysisDiff>().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

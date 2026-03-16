@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LeaderboardPreview } from "@/components/landing/leaderboard-preview";
 import {
   FooterStats,
   FooterStatsSkeleton,
 } from "@/components/landing/footer-stats";
+import {
+  LeaderboardPreview,
+  LeaderboardPreviewSkeleton,
+} from "@/components/landing/leaderboard-preview";
 import { RoastForm } from "@/components/landing/roast-form";
 
 export default function Home() {
@@ -63,7 +66,9 @@ export default function Home() {
         <div className="h-16" />
 
         {/* Leaderboard preview */}
-        <LeaderboardPreview />
+        <Suspense fallback={<LeaderboardPreviewSkeleton />}>
+          <LeaderboardPreview />
+        </Suspense>
 
         <div className="h-16" />
       </main>

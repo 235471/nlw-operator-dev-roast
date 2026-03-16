@@ -1,6 +1,5 @@
 import React from "react";
 import { cn, tv } from "tailwind-variants";
-import { Badge } from "./badge";
 
 const analysisCardVariants = tv({
   slots: {
@@ -10,8 +9,6 @@ const analysisCardVariants = tv({
     description: "font-body text-xs text-text-secondary leading-relaxed",
   },
 });
-
-type Severity = "critical" | "warning" | "good";
 
 // 1. Root Container
 export const AnalysisCardRoot = React.forwardRef<

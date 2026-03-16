@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getHighlightedCode } from "@/app/actions/highlight";
-import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 import type { CodeLine } from "@/components/ui/code-block";
+import { SUPPORTED_LANGUAGES } from "@/lib/languages";
 
 interface CodeEditorProps {
   value: string;
@@ -19,6 +19,27 @@ function plainTextLines(code: string): CodeLine[] {
   return code.split("\n").map((line) => ({
     tokens: [{ text: line || " " }],
   }));
+}
+
+function buildTextLineKeys(lines: string[]): string[] {
+  const counts = new Map<string, number>();
+  return lines.map((line) => {
+    const count = (counts.get(line) ?? 0) + 1;
+    counts.set(line, count);
+    return `${line}-${count}`;
+  });
+}
+
+function buildCodeLineKeys(lines: CodeLine[]): string[] {
+  const counts = new Map<string, number>();
+  return lines.map((line) => {
+    const signature = line.tokens
+      .map((token) => `${token.text}:${token.color ?? ""}`)
+      .join("");
+    const count = (counts.get(signature) ?? 0) + 1;
+    counts.set(signature, count);
+    return `${signature}-${count}`;
+  });
 }
 
 export function CodeEditor({
@@ -40,30 +61,26 @@ export function CodeEditor({
   // ——————————————————————————————————————————————————
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const requestHighlight = useCallback(
-    (code: string, lang: string) => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      debounceRef.current = setTimeout(async () => {
-        if (!code) {
-          setHighlightedLines([]);
-          return;
-        }
-        try {
-          const { lines, error } = await getHighlightedCode(code, lang);
-          if (error || lines.length === 0) {
-            setHighlightedLines(plainTextLines(code));
-          } else {
-            setHighlightedLines(lines);
-          }
-        } catch {
+  const requestHighlight = useCallback((code: string, lang: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(async () => {
+      if (!code) {
+        setHighlightedLines([]);
+        return;
+      }
+      try {
+        const { lines, error } = await getHighlightedCode(code, lang);
+        if (error || lines.length === 0) {
           setHighlightedLines(plainTextLines(code));
+        } else {
+          setHighlightedLines(lines);
         }
-      }, 300);
-    },
-    [],
-  );
+      } catch {
+        setHighlightedLines(plainTextLines(code));
+      }
+    }, 300);
+  }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: we intentionally trigger on value+language
   useEffect(() => {
     requestHighlight(value, language);
     return () => {
@@ -82,8 +99,9 @@ export function CodeEditor({
   };
 
   // Line numbers
-  const lines = value ? value.split("\n") : [];
-  const lineCount = Math.max(lines.length, 1);
+  const rawLines = value ? value.split("\n") : [""];
+  const lineKeys = buildTextLineKeys(rawLines);
+  const highlightedLineKeys = buildCodeLineKeys(highlightedLines);
 
   return (
     <div
@@ -106,11 +124,7 @@ export function CodeEditor({
           className="bg-transparent text-text-tertiary text-xs font-mono outline-none cursor-pointer hover:text-text-secondary transition-colors"
         >
           {SUPPORTED_LANGUAGES.map((lang) => (
-            <option
-              key={lang.value}
-              value={lang.value}
-              className="bg-bg-input"
-            >
+            <option key={lang.value} value={lang.value} className="bg-bg-input">
               {lang.label}
             </option>
           ))}
@@ -124,9 +138,9 @@ export function CodeEditor({
           aria-hidden="true"
           className="flex flex-col items-end bg-bg-surface border-r border-border-primary px-3 py-4 select-none flex-shrink-0 w-12 overflow-hidden"
         >
-          {Array.from({ length: lineCount }, (_, i) => (
+          {rawLines.map((_, i) => (
             <span
-              key={String(i + 1)}
+              key={`ln-${lineKeys[i]}`}
               className="font-mono text-xs text-text-tertiary leading-5"
             >
               {i + 1}
@@ -142,30 +156,38 @@ export function CodeEditor({
             aria-hidden="true"
             className="absolute inset-0 overflow-auto p-4 pointer-events-none"
           >
-            {highlightedLines.length > 0 ? (
-              highlightedLines.map((line, i) => (
-                <div
-                  key={`hl-${i}`}
-                  className="whitespace-pre font-mono text-xs leading-5"
-                >
-                  {line.tokens.map((token, j) => (
-                    <span key={`t-${i}-${j}`} style={{ color: token.color }}>
-                      {token.text}
-                    </span>
-                  ))}
-                </div>
-              ))
-            ) : value ? (
-              // Fallback: plain text while waiting for the first highlight
-              value.split("\n").map((line, i) => (
-                <div
-                  key={`pt-${i}`}
-                  className="whitespace-pre font-mono text-xs leading-5 text-text-primary"
-                >
-                  {line || " "}
-                </div>
-              ))
-            ) : null}
+            {highlightedLines.length > 0
+              ? highlightedLines.map((line, i) => {
+                  const lineKey = highlightedLineKeys[i];
+                  let tokenOffset = 0;
+                  return (
+                    <div
+                      key={`hl-${lineKey}`}
+                      className="whitespace-pre font-mono text-xs leading-5"
+                    >
+                      {line.tokens.map((token) => {
+                        const tokenKey = `t-${lineKey}-${tokenOffset}`;
+                        tokenOffset += token.text.length;
+                        return (
+                          <span key={tokenKey} style={{ color: token.color }}>
+                            {token.text}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  );
+                })
+              : value
+                ? // Fallback: plain text while waiting for the first highlight
+                  rawLines.map((line, i) => (
+                    <div
+                      key={`pt-${lineKeys[i]}`}
+                      className="whitespace-pre font-mono text-xs leading-5 text-text-primary"
+                    >
+                      {line || " "}
+                    </div>
+                  ))
+                : null}
           </div>
 
           {/* Transparent textarea (editable, on top) – the caret is visible */}

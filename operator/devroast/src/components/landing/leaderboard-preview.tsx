@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { SectionTitle } from "@/components/ui/section-title";
 import { LeaderboardEntryCard } from "@/components/leaderboard/leaderboard-entry";
-import { MOCK_LEADERBOARD } from "@/lib/mock-data";
+import { SectionTitle } from "@/components/ui/section-title";
+import { serverApi } from "@/trpc/server";
 
-// Table header cell
 function ThCell({
   children,
   className = "",
@@ -20,12 +19,14 @@ function ThCell({
   );
 }
 
-export function LeaderboardPreview() {
-  const topThree = MOCK_LEADERBOARD.slice(0, 3);
+export async function LeaderboardPreview() {
+  const [topThree, stats] = await Promise.all([
+    serverApi.metrics.getShameLeaderboard(),
+    serverApi.metrics.getStats(),
+  ]);
 
   return (
     <section className="flex flex-col gap-6 w-full max-w-[960px]">
-      {/* Section header */}
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-1">
           <SectionTitle label="shame_leaderboard" />
@@ -41,9 +42,7 @@ export function LeaderboardPreview() {
         </Link>
       </div>
 
-      {/* Table */}
       <div className="border border-border-primary w-full">
-        {/* Header row */}
         <div className="flex items-center h-10 px-5 bg-bg-surface border-b border-border-primary gap-4">
           <ThCell className="w-[50px]">rank</ThCell>
           <ThCell className="w-[70px]">score</ThCell>
@@ -51,8 +50,12 @@ export function LeaderboardPreview() {
           <ThCell className="w-[100px]">lang</ThCell>
         </div>
 
-        {/* Rows */}
         {topThree.map((entry) => {
+          const lines = entry.code
+            .split("\n")
+            .filter((l) => l.trim().length > 0)
+            .slice(0, 3);
+
           return (
             <LeaderboardEntryCard.Root
               key={entry.rank}
@@ -68,12 +71,12 @@ export function LeaderboardPreview() {
               />
 
               <div className="flex-1 flex flex-col gap-0.5 min-w-0">
-                {entry.codeLines.slice(0, 3).map((line, i) => (
+                {lines.map((line, i) => (
                   <span
                     key={String(i)}
                     className="font-mono text-xs text-text-secondary truncate"
                   >
-                    {line.tokens.map((t) => t.text).join("")}
+                    {line}
                   </span>
                 ))}
               </div>
@@ -85,14 +88,59 @@ export function LeaderboardPreview() {
           );
         })}
 
-        {/* Fade hint */}
         <div className="flex items-center justify-center px-5 py-4">
           <Link
             href="/leaderboard"
             className="font-body text-xs text-text-tertiary hover:text-text-secondary transition-colors"
           >
-            showing top 3 of 2,847 · view full leaderboard &gt;&gt;
+            showing top 3 of {stats.totalRoasts} · view full leaderboard
+            &gt;&gt;
           </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function LeaderboardPreviewSkeleton() {
+  return (
+    <section className="flex flex-col gap-6 w-full max-w-[960px]">
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-1">
+          <SectionTitle label="shame_leaderboard" />
+          <div className="w-64 h-4 bg-border-primary animate-pulse rounded mt-1" />
+        </div>
+        <div className="w-24 h-8 border border-border-primary bg-bg-surface animate-pulse" />
+      </div>
+
+      <div className="border border-border-primary w-full">
+        <div className="flex items-center h-10 px-5 bg-bg-surface border-b border-border-primary gap-4">
+          <ThCell className="w-[50px]">rank</ThCell>
+          <ThCell className="w-[70px]">score</ThCell>
+          <ThCell className="flex-1">code</ThCell>
+          <ThCell className="w-[100px]">lang</ThCell>
+        </div>
+
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="flex flex-row items-start px-5 py-4 border-b border-border-primary last:border-b-0 gap-4"
+          >
+            <div className="w-[50px] h-6 bg-border-primary animate-pulse rounded" />
+            <div className="w-[70px] h-6 bg-border-primary animate-pulse rounded" />
+
+            <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+              <div className="w-full max-w-sm h-3 bg-border-primary animate-pulse rounded" />
+              <div className="w-full max-w-xs h-3 bg-border-primary animate-pulse rounded" />
+              <div className="w-full max-w-md h-3 bg-border-primary animate-pulse rounded" />
+            </div>
+
+            <div className="w-[100px] h-4 bg-border-primary animate-pulse rounded block flex-shrink-0 ml-auto" />
+          </div>
+        ))}
+
+        <div className="flex items-center justify-center px-5 py-4">
+          <div className="w-64 h-4 bg-border-primary animate-pulse rounded" />
         </div>
       </div>
     </section>
